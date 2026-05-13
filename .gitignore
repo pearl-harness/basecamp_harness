@@ -1,0 +1,9 @@
+# Claude Code user-local 설정 (커밋 금지)
+.claude/settings.local.json
+
+# OS 산물
+.DS_Store
+
+# Python 캐시
+__pycache__/
+*.pyc

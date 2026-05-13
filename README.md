@@ -301,8 +301,3 @@ Claude Code 의 `Stop` 훅에서 실행. 카테고리를 자동 감지해 다음
 | [`PHASES.md`](.claude/skills/harness/references/PHASES.md) | D 산출물 스키마, step.md 템플릿, 자기완결성 점검, AC 검증, 에러 복구 명령 |
 | [`frameworks/<category>.md`](.claude/skills/harness/references/frameworks/) | A-3 에서 감지한 카테고리의 상세 가이드 (8종) |
 
----
-
-## 동기화 정책
-
-`scripts/run_phases.py` (대상 프로젝트) 와 `.claude/skills/harness/scripts/run_phases.py` (스킬 본체) 는 항상 동일하게 유지한다. 한쪽을 수정하면 즉시 반대편으로 복사 — drift 는 같은 결함의 재발을 막지 못한다.

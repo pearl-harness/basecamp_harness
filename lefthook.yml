@@ -1,0 +1,31 @@
+# lefthook.yml — 로컬 git 직접 사용 경로의 가드레일.
+# Claude Code를 우회한 직접 git commit/push도 동일 정책 적용.
+# Claude Code PreToolUse(Bash)와 같은 스크립트(bash-guard.sh)를 재사용해 단일 진실 원본 유지.
+
+pre-commit:
+  parallel: true
+  commands:
+    branch-guard:
+      run: .claude/hooks/bash-guard.sh --git-stage
+    secret-scan:
+      run: |
+        violations=$(git diff --cached --name-only | grep -E '(^|/)\.env(\.|$)' | grep -v '\.example$' || true)
+        if [ -n "$violations" ]; then
+          echo "BLOCKED: .env 류 파일을 staged 했습니다 (.env.example만 허용)" >&2
+          echo "$violations" >&2
+          exit 1
+        fi
+        if git diff --cached -U0 | grep -qE '^\+.*(OPENAI_API_KEY|ANTHROPIC_API_KEY)[[:space:]]*=[[:space:]]*["'\'']?sk-[A-Za-z0-9_-]{16,}'; then
+          echo "BLOCKED: API key 패턴(sk-...)이 staged 되었습니다" >&2
+          exit 1
+        fi
+
+commit-msg:
+  commands:
+    conventional:
+      run: |
+        if ! head -n 1 {1} | grep -qE '^(feat|fix|docs|refactor|test|chore)(\(.+\))?:[[:space:]].+'; then
+          echo "BLOCKED: Conventional Commits 형식이 아닙니다." >&2
+          echo "예: feat(scope): 설명 / fix: 버그 수정 / chore(deps): 의존성 갱신" >&2
+          exit 1
+        fi
